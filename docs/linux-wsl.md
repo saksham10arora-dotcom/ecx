@@ -15,6 +15,18 @@ sudo apt update
 sudo apt install -y git python3
 ```
 
+On Fedora:
+
+```bash
+sudo dnf install -y git python3
+```
+
+On Arch:
+
+```bash
+sudo pacman -S --needed git python
+```
+
 Check the versions before installing:
 
 ```bash
@@ -45,6 +57,20 @@ sudo apt install -y cron
 sudo service cron start
 ```
 
+On Fedora, the package is `cronie` and the service is called `crond`:
+
+```bash
+sudo dnf install -y cronie
+sudo systemctl enable --now crond
+```
+
+On Arch, the package is also `cronie`, and the service keeps that name:
+
+```bash
+sudo pacman -S --needed cronie
+sudo systemctl enable --now cronie
+```
+
 On a Linux machine with systemd enabled, you can enable the service at boot instead:
 
 ```bash
@@ -60,7 +86,7 @@ The completion notification hook (`hooks/notify_done.py`) uses:
 - macOS: `osascript`
 - Linux: `notify-send` when the command is installed
 
-On Ubuntu, install the command with `sudo apt install -y libnotify-bin`. A working desktop notification service is also required. In WSL, desktop notifications depend on a working WSLg/GUI notification session; without one, the hook exits quietly and the rest of ECX continues to work.
+On Ubuntu, install the command with `sudo apt install -y libnotify-bin`. On Fedora and Arch, install it with `sudo dnf install -y libnotify` or `sudo pacman -S --needed libnotify`. A working desktop notification service is also required. In WSL, desktop notifications depend on a working WSLg/GUI notification session; without one, the hook exits quietly and the rest of ECX continues to work.
 
 The agent-mail watchdog runs as a systemd user service on Linux: `python3 agent-sync/sync.py watchdog on` writes `~/.config/systemd/user/ecx-wake.service` and starts it with `systemctl --user`. Run it again after an update to restart it on the new version. It needs a running systemd user session (most desktops have one; WSL needs `systemd=true` in `/etc/wsl.conf`). Without systemd, run one pass from cron instead:
 
