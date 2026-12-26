@@ -148,9 +148,11 @@ Advanced search installs its packages while you wait (a few minutes), then build
 Then check it and start:
 
 ```bash
-~/ecx/bin/ecx doctor        # every part, with the exact fix for anything broken
-~/ecx/bin/ecx --version
+ecx doctor   # every part, with the exact fix for anything broken
+ecx --version
 ```
+
+On macOS and Linux the installer links `ecx` into `~/.local/bin` when that folder is on your `PATH`. Otherwise type the full path, `~/ecx/bin/ecx`.
 
 Open Claude Code in your vault and type `/ecx:boot`. To see two agents share a fact end to end, follow [your first handoff](docs/first-handoff.md). Something off? [Troubleshooting](docs/troubleshooting.md).
 
