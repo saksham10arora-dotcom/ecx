@@ -11,6 +11,7 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 
 ### Added
 - The watchdog notices when Claude or Codex is out of usage. It stops waking that agent, tells the other agent once by mail and pings you once, then tries again after 30 minutes [#220].
+- macOS and Linux: the installer links `ecx` into `~/.local/bin` when that folder is on your `PATH`, so `ecx doctor` works from any folder. Uninstall removes the link [#283] (@Satyanshgaur).
 
 ### Removed
 - ECX no longer installs a Gemini CLI bridge, because Google retired Gemini CLI on 18 June 2026. `--with-gemini` is ignored with a note pointing to `--with-agy`, and installing removes the Gemini CLI hook an older ECX added.
@@ -400,3 +401,4 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#275]: https://github.com/saksham10arora-dotcom/ecx/pull/275
 [#276]: https://github.com/saksham10arora-dotcom/ecx/pull/276
 [#277]: https://github.com/saksham10arora-dotcom/ecx/pull/277
+[#283]: https://github.com/saksham10arora-dotcom/ecx/pull/283

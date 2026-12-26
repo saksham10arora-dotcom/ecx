@@ -778,6 +778,46 @@ class Uninstall(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(home, ".codex", "hooks.json")))
 
 
+@unittest.skipIf(os.name == "nt", "the link is made on macOS and Linux only")
+class CommandOnPath(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.vault = os.path.join(self.home, "my vault")
+        self.bin = os.path.join(self.home, ".local", "bin")
+        self.link = os.path.join(self.bin, "ecx")
+        os.makedirs(self.bin)
+        self.env = {**os.environ, "HOME": self.home, "USERPROFILE": self.home,
+                    "PATH": self.bin + os.pathsep + os.environ.get("PATH", "")}
+
+    def script(self, name, *args):
+        return subprocess.run([sys.executable, os.path.join(ROOT, "scripts", name), "--vault", self.vault, *args],
+                              env=self.env, check=True, capture_output=True, text=True).stdout
+
+    def test_install_links_ecx_into_local_bin_and_uninstall_removes_it(self):
+        out = self.script("install.py", "--name", "Ada")
+        self.assertEqual(os.path.realpath(self.link), os.path.realpath(os.path.join(ROOT, "bin", "ecx")))
+        self.assertIn("Check everything any time: ecx doctor\n", out)
+        self.assertIn("would remove the link", self.script("uninstall.py", "--dry-run"))
+        self.assertTrue(os.path.islink(self.link))
+        self.script("uninstall.py")
+        self.assertFalse(os.path.lexists(self.link))
+
+    def test_an_ecx_that_is_not_ours_stays(self):
+        with open(self.link, "w") as f:
+            f.write("#!/bin/sh\necho mine\n")
+        out = self.script("install.py", "--name", "Ada")
+        self.assertIn("is not ECX's, left as is", out)
+        self.assertNotIn("any time: ecx doctor", out)
+        self.script("uninstall.py")
+        with open(self.link) as f:
+            self.assertEqual(f.read(), "#!/bin/sh\necho mine\n")
+
+    def test_no_link_when_local_bin_is_not_on_path(self):
+        self.env["PATH"] = os.environ.get("PATH", "")
+        self.script("install.py", "--name", "Ada")
+        self.assertFalse(os.path.lexists(self.link))
+
+
 class UninstallDryRun(unittest.TestCase):
     def snapshot(self, home):
         return sorted(os.path.join(d, n) for d, dirs, files in os.walk(home) for n in dirs + files)

@@ -147,9 +147,11 @@ cd ~/ecx && ./install.sh
 然后检查配置并开始使用：
 
 ```bash
-~/ecx/bin/ecx doctor        # every part, with the exact fix for anything broken
-~/ecx/bin/ecx --version
+ecx doctor   # every part, with the exact fix for anything broken
+ecx --version
 ```
+
+在 macOS 和 Linux 上，如果 `~/.local/bin` 在你的 `PATH` 中，安装程序会把 `ecx` 链接到那里。否则请输入完整路径 `~/ecx/bin/ecx`。
 
 在你的 vault 目录中打开 Claude Code 并输入 `/ecx:boot`。若想端到端体验两个 Agent 如何共享信息，请参考[首次交接指南](docs/first-handoff.md)。遇到问题？请参阅[故障排查](docs/troubleshooting.md)。
 
