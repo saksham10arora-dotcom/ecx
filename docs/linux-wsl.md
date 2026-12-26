@@ -87,3 +87,16 @@ The completion notification hook (`hooks/notify_done.py`) uses:
 - Linux: `notify-send` when the command is installed
 
 On Ubuntu, install the command with `sudo apt install -y libnotify-bin`. On Fedora and Arch, install it with `sudo dnf install -y libnotify` or `sudo pacman -S --needed libnotify`. A working desktop notification service is also required. In WSL, desktop notifications depend on a working WSLg/GUI notification session; without one, the hook exits quietly and the rest of ECX continues to work.
+
+## Watchdog: systemd or cron
+
+The installer tries to install a systemd user service for the watchdog. In WSL, systemd is available only when it is enabled for the distribution (for example with `systemd=true` under `[boot]` in `/etc/wsl.conf`, followed by restarting WSL). If the systemd user session is unavailable, the installer falls back to a `crontab` entry. Use the cron instructions above to make sure cron is installed and running in that case.
+
+## Run the Linux tests
+
+The Linux and WSL test coverage is still limited. To run the portable shell tests that exist today:
+
+```bash
+bash tests/test_install_sh.sh
+bash tests/test_cron.sh
+```
