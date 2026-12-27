@@ -58,6 +58,29 @@ class UsageReport(unittest.TestCase):
         for expected in ("demo-project", "demo-model", "2k", "2.5M", "42k"):
             self.assertIn(expected, result.stdout)
 
+    @unittest.skipUnless(os.name == "nt", "Windows code-page regression")
+    def test_script_reports_unicode_project_on_windows(self):
+        row = {
+            "session": "unicode-session",
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "project": "东京项目",
+            "models": {"demo-model": {
+                "input_tokens": 1000,
+                "cache_creation_input_tokens": 500,
+                "cache_read_input_tokens": 0,
+                "output_tokens": 42,
+            }},
+        }
+        path = os.path.join(self.env["HOME"], ".claude", "metrics", "usage.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        env = {k: v for k, v in self.env.items()
+               if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+        result = subprocess.run([sys.executable, SCRIPT], env=env,
+                                capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("东京项目", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
