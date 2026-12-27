@@ -2,6 +2,7 @@
 not a conflict. Everything runs in a temporary home against a bare repo on disk."""
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -14,6 +15,13 @@ FAKES = """
 osascript() { echo "$*" >> "$HOME/notify.log"; }
 gh() { echo "$FAKE_VISIBILITY"; }
 export -f osascript gh
+"""
+# A computer without osascript (Linux) that has notify-send. This one fails after it is called, as a real one does
+# when no notification service is running.
+NOTIFY_SEND = """
+unset -f osascript
+notify-send() { echo "$*" >> "$HOME/notify-send.log"; return 1; }
+export -f notify-send
 """
 
 
@@ -126,6 +134,27 @@ class PhoneSync(unittest.TestCase):
         self.assertEqual(self.pushed()["note.md"], "from the phone\n")
         self.assertIn("CONFLICT", self.read(".vault-sync", "sync.log"))
         self.assertIn("conflict", self.read("notify.log"))
+
+    @unittest.skipIf(sys.platform == "darwin", "macOS has a real osascript, which sync.sh would use")
+    def test_without_osascript_a_conflict_is_shown_with_notify_send(self):
+        self.phone("note.md", "from the phone\n")
+        self.write("note.md", "from the laptop\n")
+        done = self.sync(NOTIFY_SEND)
+        self.assertEqual(self.read("notify.log"), "")
+        self.assertEqual(self.read("notify-send.log"), "vault-sync Vault sync hit a conflict. Ask Claude to look.\n")
+        # notify-send failed, and the sync still ended the usual way with both versions kept
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.read("vault", "note.md"), "from the laptop\n")
+        self.assertEqual(self.pushed()["note.md"], "from the phone\n")
+        self.assertIn("CONFLICT", self.read(".vault-sync", "sync.log"))
+
+    @unittest.skipIf(sys.platform == "darwin", "macOS has a real osascript, which sync.sh would use")
+    def test_without_osascript_an_unverified_repo_is_shown_with_notify_send(self):
+        self.write("note.md", "private thoughts\n")
+        done = self.sync(NOTIFY_SEND, ECX_ALLOW_PUBLIC_VAULT="0")   # the remote is a folder, not a GitHub address
+        self.assertEqual(self.read("notify-send.log"), "vault-sync Vault sync could not verify a private push destination.\n")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.pushed()["note.md"], "one\n")
 
     def test_never_pushes_to_a_repo_that_is_not_private(self):
         # git reads and writes the bare repo, while sync.sh sees a github.com address, as in real life

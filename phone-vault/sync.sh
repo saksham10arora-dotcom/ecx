@@ -13,6 +13,16 @@ STATE="$HOME/.vault-sync"
 LOCK="$STATE/lock"; PENDING="$STATE/pending"; LOG="$STATE/sync.log"
 mkdir -p "$STATE"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+# Show a desktop notification: osascript on macOS, notify-send on Linux when it is installed, otherwise nothing.
+# The text is passed as an argument, so nothing in it is read as AppleScript. A notification that fails never stops the sync.
+notify() {   # notify TEXT
+  if command -v osascript >/dev/null 2>&1; then
+    osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "vault-sync"' -e 'end run' "$1" >/dev/null 2>&1
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send "vault-sync" "$1" >/dev/null 2>&1
+  fi
+  return 0
+}
 
 # One runner at a time. A second trigger just asks the runner for one more pass.
 if ! mkdir "$LOCK" 2>/dev/null; then
@@ -95,7 +105,7 @@ run_once() {
   if ! git merge-base --is-ancestor FETCH_HEAD HEAD && ! git rebase -q --autostash FETCH_HEAD >>"$LOG" 2>&1; then
     git rebase --abort >/dev/null 2>&1
     log "CONFLICT: pull failed, nothing pushed"
-    osascript -e 'display notification "Vault sync hit a conflict. Ask Claude to look." with title "vault-sync"' >/dev/null 2>&1
+    notify "Vault sync hit a conflict. Ask Claude to look."
     return
   fi
   if [ "$(git rev-list --count origin/master..master 2>/dev/null)" != "0" ]; then
@@ -103,7 +113,7 @@ run_once() {
       local reason="Vault push skipped: could not verify a private destination. Sign in with gh auth login and check the vault remote. Set ECX_ALLOW_PUBLIC_VAULT=1 only if you intend to allow an unverified destination."
       log "$reason"
       printf '%s\n' "$reason" >&2
-      osascript -e 'display notification "Vault sync could not verify a private push destination." with title "vault-sync"' >/dev/null 2>&1
+      notify "Vault sync could not verify a private push destination."
       return
     fi
     if git push -q origin master >>"$LOG" 2>&1; then log "pushed"; else log "push failed (offline?)"; fi

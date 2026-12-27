@@ -60,6 +60,8 @@ The completion notification hook (`hooks/notify_done.py`) uses:
 - macOS: `osascript`
 - Linux: `notify-send` when the command is installed
 
+Phone sync (`phone-vault/sync.sh`) shows its two notifications, a conflict and a push destination it could not confirm is private, the same way.
+
 On Ubuntu, install the command with `sudo apt install -y libnotify-bin`. A working desktop notification service is also required. In WSL, desktop notifications depend on a working WSLg/GUI notification session; without one, the hook exits quietly and the rest of ECX continues to work.
 
 The agent-mail watchdog runs as a systemd user service on Linux: `python3 agent-sync/sync.py watchdog on` writes `~/.config/systemd/user/ecx-wake.service` and starts it with `systemctl --user`. Run it again after an update to restart it on the new version. It needs a running systemd user session (most desktops have one; WSL needs `systemd=true` in `/etc/wsl.conf`). Without systemd, run one pass from cron instead:
