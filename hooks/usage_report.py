@@ -24,7 +24,7 @@ latest = {}                                   # rows are cumulative: keep the la
 if not os.path.exists(LOG):
     print("No usage recorded yet. It fills in after your first Claude Code reply with ECX installed.")
     sys.exit(0)
-with open(LOG, errors="replace") as f:
+with open(LOG, encoding="utf-8", errors="replace") as f:
     for line in f:
         try:
             r = json.loads(line)
