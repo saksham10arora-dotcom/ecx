@@ -43,10 +43,10 @@ for rows in sessions.values():
         if day >= since:
             # A chat that began before the report window counts only what
             # came after it: every day adds its rise over the day before.
-            for model in sorted(set(r["models"]) | set(previous)):
+            for model, m in r["models"].items():
                 if model == "<synthetic>":
                     continue
-                m, p = r["models"].get(model, {}), previous.get(model, {})
+                p = previous.get(model, {})
                 def added(field, m=m, p=p):
                     return max(0, m.get(field, 0) - p.get(field, 0))
                 fresh = added("input_tokens") + added("cache_creation_input_tokens")

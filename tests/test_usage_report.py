@@ -53,7 +53,7 @@ class UsageReport(unittest.TestCase):
     def test_chat_is_counted_on_each_day_it_was_used(self):
         # Rows hold a chat's running total, so the second day adds only the
         # rise over the first: 1.0M, then 200k, and 1.2M for the project.
-        path = os.path.join(self.env["HOME"], ".claude", "metrics", "usage.jsonl")
+        path = os.path.join(self.env["USERPROFILE"], ".claude", "metrics", "usage.jsonl")
         rows = []
         for days_ago, total in ((2, 1000000), (0, 1200000)):
             day = time.strftime("%Y-%m-%d", time.localtime(time.time() - days_ago * 86400))
