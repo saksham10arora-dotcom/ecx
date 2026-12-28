@@ -1,17 +1,27 @@
 # Frequently asked questions
 
-## What is ecx?
+## Which vault is ECX checking?
 
-Ecx gives your coding agents one shared memory, with a danger guard, notes search and phone access. See the README for the supported agents and setup.
+Run `~/ecx/bin/ecx doctor` and read the vault path on the first line of the report. If it points to a different project, check the intended vault explicitly.
 
-## Where should I start?
+```bash
+~/ecx/bin/ecx doctor --vault "$HOME/vault"
+```
 
-Read the README first, then check the guides in the docs folder, including the troubleshooting guide if setup fails.
+Replace the example path with yours. This checks that folder without switching the default.
 
-## What if an agent cannot see the shared memory?
+## Should I use a note, chat context or mail?
 
-Check that the agent is configured to use ecx, that you are in the expected project or workspace, and that you are using the latest version.
+| What you need | Where it belongs |
+|---|---|
+| A decision that should survive a new session | The vault’s `.remember/hot.md` |
+| A fact you just told the other agent | Recent turns shared through agent-sync |
+| A request for the other agent to do something | Agent mail, with a thread for replies |
 
-## How do I report a problem?
+## How can I test sharing without exposing my notes?
 
-Open an issue with your ecx version or commit, operating system, agent name and version, steps to reproduce, and the exact error. Remove tokens and private notes before sharing logs.
+Use the made-up codeword in [Your first handoff](first-handoff.md). If one agent misses it, use [the symptom table](first-handoff.md#if-it-did-not-work) to check the hooks.
+
+## Where should I ask for help?
+
+Ask a question in [Discussions](https://github.com/saksham10arora-dotcom/ecx/discussions) or [report a bug](https://github.com/saksham10arora-dotcom/ecx/issues/new/choose). Keep private notes and credentials out of reports. Follow [SECURITY.md](../SECURITY.md) for security issues.
