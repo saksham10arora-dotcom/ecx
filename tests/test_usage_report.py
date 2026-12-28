@@ -50,6 +50,36 @@ class UsageReport(unittest.TestCase):
             with self.subTest(number=number):
                 self.assertEqual(fmt(number), expected)
 
+    def test_chat_is_counted_on_each_day_it_was_used(self):
+        # Rows hold a chat's running total, so the second day adds only the
+        # rise over the first: 1.0M, then 200k, and 1.2M for the project.
+        path = os.path.join(self.env["USERPROFILE"], ".claude", "metrics", "usage.jsonl")
+        rows = []
+        for days_ago, total in ((2, 1000000), (0, 1200000)):
+            day = time.strftime("%Y-%m-%d", time.localtime(time.time() - days_ago * 86400))
+            rows.append((day, {
+                "session": "s1",
+                "ts": day + "T12:00:00",
+                "project": "demo-project",
+                "models": {"demo-model": {
+                    "input_tokens": total,
+                    "cache_creation_input_tokens": 0,
+                    "cache_read_input_tokens": 0,
+                    "output_tokens": 0,
+                }},
+            }))
+        with open(path, "w", encoding="utf-8") as f:
+            for _, row in rows:
+                f.write(json.dumps(row) + "\n")
+        result = subprocess.run([sys.executable, SCRIPT], env=self.env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = {line.split()[0]: line for line in result.stdout.splitlines() if line.split()}
+        self.assertIn("1.0M", lines[rows[0][0]])
+        self.assertIn("200k", lines[rows[1][0]])
+        self.assertIn("1.2M", lines["demo-project"])
+        self.assertIn("1.2M", lines["demo-model"])
+
     def test_script_reports_usage_without_traceback(self):
         result = subprocess.run([sys.executable, SCRIPT], env=self.env,
                                 capture_output=True, text=True)
