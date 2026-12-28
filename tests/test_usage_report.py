@@ -71,11 +71,10 @@ class UsageReport(unittest.TestCase):
                 "output_tokens": 42,
             }},
         }
-        path = os.path.join(self.env["HOME"], ".claude", "metrics", "usage.jsonl")
+        path = os.path.join(self.env["USERPROFILE"], ".claude", "metrics", "usage.jsonl")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        env = {k: v for k, v in self.env.items()
-               if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+            f.write(json.dumps(row) + "\n")
+        env = {**self.env, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
         result = subprocess.run([sys.executable, SCRIPT], env=env,
                                 capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
