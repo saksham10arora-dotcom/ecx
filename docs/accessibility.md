@@ -1,8 +1,24 @@
 # Accessibility
 
-Agent memory tools should be understandable from plain text output and documentation alone.
+## Read doctor results without symbols
 
-## Checks
+If your terminal or screen reader skips the check marks in ECX doctor, use its structured output.
+
+```bash
+~/ecx/bin/ecx doctor --json
+```
+
+Find the check by its `name` in the `checks` list. Read the `ok` value for that check.
+
+| Value | Meaning | What to read next |
+|---|---|---|
+| `true` | Passed | The next check |
+| `false` | Failed | The `fix` field and the [troubleshooting guide](troubleshooting.md) |
+| `null` | Warning | The `note` field |
+
+A warning can appear even when the overall result is `true`. For example, if doctor cannot check the visibility of a vault, confirm its privacy before sharing notes.
+
+## Checks for ECX contributors
 
 - Keep status and error messages meaningful without colour or icons.
 - Add alternative text to architecture diagrams and explain the flow in prose.
