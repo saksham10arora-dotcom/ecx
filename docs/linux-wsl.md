@@ -24,7 +24,7 @@ sudo dnf install -y git python3
 On Arch:
 
 ```bash
-sudo pacman -S --needed git python
+sudo pacman -Syu --needed git python
 ```
 
 Check the versions before installing:
@@ -50,11 +50,17 @@ The installer writes configuration and skill links under the Linux user's home d
 
 ## Cron on Linux and WSL
 
-Install cron before you schedule anything with it:
+On Ubuntu or Debian, install and start cron before you schedule anything with it.
 
 ```bash
 sudo apt install -y cron
 sudo service cron start
+```
+
+On Ubuntu or Debian with systemd enabled, you can enable the service at boot instead:
+
+```bash
+sudo systemctl enable --now cron
 ```
 
 On Fedora, the package is `cronie` and the service is called `crond`:
@@ -69,12 +75,6 @@ On Arch, the package is also `cronie`, and the service keeps that name:
 ```bash
 sudo pacman -S --needed cronie
 sudo systemctl enable --now cronie
-```
-
-On a Linux machine with systemd enabled, you can enable the service at boot instead:
-
-```bash
-sudo systemctl enable --now cron
 ```
 
 In WSL, the cron service may not be started automatically when the distribution opens. When systemd is not enabled, start it in the distribution with `sudo service cron start` before relying on scheduled jobs. Cron only runs while the WSL distribution is running; it cannot run jobs while WSL is shut down or the Windows machine is asleep.
