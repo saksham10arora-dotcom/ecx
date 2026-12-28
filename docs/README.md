@@ -4,6 +4,7 @@
 |---|---|
 | [Your first handoff](first-handoff.md) | Seeing Claude and Codex share a fact, five minutes after install |
 | [Claude Code or Codex? They fail differently](two-models-fail-differently.md) | What 6 hard SWE-bench issues showed about using both |
+| [Memory note review](memory-note-review-checklist.md) | Checking a stale decision in `.remember/hot.md` before the next session |
 | [Cross-model review](cross-model-review.md) | Prompts and rules for letting a second lab's model check your agent |
 | [Write your first skill](first-skill.md) | Building a `/standup` skill and linking it into Claude Code and Codex |
 | [Troubleshooting](troubleshooting.md) | Every `ecx doctor` line, what it means and the fix |

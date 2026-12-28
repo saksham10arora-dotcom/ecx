@@ -1,6 +1,16 @@
 # Memory note review checklist
 
-Use this checklist when reviewing notes that will be shared between coding agents. A good memory note should be easy to find, safe to reuse, and clear about when it applies.
+Use this when a new Claude Code or Codex session repeats an old decision. ECX loads `.remember/hot.md` at session start, so an outdated line there can affect both agents.
+
+## Trace a stale decision
+
+Suppose a project moved from port 3000 to 4000 and the next session still suggests 3000. Run this from the vault root.
+
+```bash
+grep -n '3000' .remember/hot.md
+```
+
+Compare the matching lines with the current project config. If the old port only appears in a historical note, keep the history. If it is listed as current, update that entry with the new value, date and a link to the config. Avoid replacing every occurrence across the vault.
 
 ## Content
 
@@ -28,3 +38,5 @@ Use this checklist when reviewing notes that will be shared between coding agent
 - Search for the note using the words another agent is likely to use.
 - Read it without the original conversation and check that it still makes sense.
 - Keep the note short enough to scan before starting work.
+
+Start a fresh session in that vault and ask which port to use and where it found the answer. If one agent still misses the change, check [the handoff troubleshooting table](first-handoff.md#if-it-did-not-work).
