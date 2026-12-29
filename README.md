@@ -156,6 +156,8 @@ On macOS and Linux, if the installer linked `ecx` into `~/.local/bin` on your `P
 
 Open Claude Code in your vault and type `/ecx:boot`. To see two agents share a fact end to end, follow [your first handoff](docs/first-handoff.md). Something off? [Troubleshooting](docs/troubleshooting.md).
 
+Without the plugin, the skills are `/boot`, `/ship` and so on, and the installer says which.
+
 **Coming from an older ECX?** Pull and run `./install.sh` again. Every install removes what ECX no longer ships (the old vault search servers and their nightly jobs, the AI-tell guard, inbox nudge, session archive and read auto-allow hooks, and skill links to skills that moved out) and prints each removal. `ecx duo` moved to the desktop app. `--with-search` now sets up qmd search (see Memory levels above); `--with-cron` and `--with-personal-os` are ignored with a note.
 
 ### Before you install
