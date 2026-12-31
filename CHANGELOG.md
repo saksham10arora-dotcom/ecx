@@ -48,6 +48,9 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 - Agent mail is not lost after a crash or marked read before it was shown, and a full disk can't empty `hot.md` [#275].
 - The danger guard reads a command the way a shell does: it catches more hidden wipes and no longer asks about text in a commit message [#275].
 - Uninstall removes the name and vault ECX kept in `~/.agent-sync/config.json`, and `~/.ecx` once it is empty. Your agent mail and the guard's log stay [#282] (@Satyanshgaur).
+- Phone sync finds Claude's memory of the vault when `CLAUDE_CONFIG_DIR` is set. It only looked in `~/.claude` [#320](https://github.com/saksham10arora-dotcom/ecx/pull/320) (@Arxiel).
+- When the ECX plugin can't be used, the installer always says the skills are `/boot`, not `/ecx:boot`, and how to switch to the plugin when `claude` is missing [#329](https://github.com/saksham10arora-dotcom/ecx/pull/329) (@theeneuromancer).
+- Advanced search: when `~/.ecx/venv` is already there but has no pip, the installer says so and how to fix it, and leaves the folder alone [#331](https://github.com/saksham10arora-dotcom/ecx/pull/331) (@blazze-dev).
 
 ### Changed
 - Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for.
