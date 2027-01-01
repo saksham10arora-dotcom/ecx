@@ -4,6 +4,10 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 
 ## Unreleased
 
+## 2.1.0 (2027-01-02)
+
+Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows too, the danger guard and phone sync are stricter, and you can set ECX up with only one of Claude Code and Codex. Run `./install.sh` once after updating: it replaces the hooks that older versions installed.
+
 ### Security
 - macOS: the guard blocks `diskutil` commands that erase or repartition a disk (`eraseDisk`, `eraseVolume`, `partitionDisk`, `zeroDisk`, `secureErase`, `reformat`, `apfs deleteContainer`), and `dd` onto a raw `/dev/rdisk` device. They used to pass [#250] (@jodave911).
 - macOS: the guard also blocks `diskutil randomDisk`, `apfs deleteVolume`, `apfs eraseVolume` and `apfs deleteVolumeGroup`, and any of these commands after `diskutil quiet` [#272] (@5UM-4N) [#277] (@Anshieee).
@@ -12,21 +16,24 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 ### Added
 - `ecx doctor --preflight` lists the tools ECX uses that are missing before you install, and on Debian, Ubuntu, Fedora, Arch and their relatives prints one command that installs them [#327](https://github.com/saksham10arora-dotcom/ecx/pull/327) (@Satyanshgaur).
 - The watchdog notices when Claude or Codex is out of usage. It stops waking that agent, tells the other agent once by mail and pings you once, then tries again after 30 minutes [#220].
+- The watchdog runs on Windows, as a scheduled task that starts when you sign in. Its alerts are desktop notifications on Windows and Linux too, and it can wake Codex while the Codex app is closed [#228].
 - macOS and Linux: the installer links `ecx` into `~/.local/bin` when that folder is on your `PATH`, so `ecx doctor` works from any folder. Uninstall removes the link [#283] (@Satyanshgaur).
+- Linux: phone sync shows its two notifications with `notify-send`: a conflict, and a vault repo it could not confirm is private. They only appeared on macOS [#316] (@shreyanshverma7).
 - Linux: doctor checks that the watchdog is running, warns that systemd stops it at logout unless lingering is on, and without a systemd user session checks for its cron line [#323] (@Satyanshgaur).
 - WSL: the installer warns when the vault or the ECX folder is on a Windows drive (`/mnt/c` and so on), where file permissions and skill links may not work [#325] (@drdixit).
 
 ### Removed
-- ECX no longer installs a Gemini CLI bridge, because Google retired Gemini CLI on 18 June 2026. `--with-gemini` is ignored with a note pointing to `--with-agy`, and installing removes the Gemini CLI hook an older ECX added.
+- ECX no longer installs a Gemini CLI bridge, because Google retired Gemini CLI on 18 June 2026. `--with-gemini` is ignored with a note pointing to `--with-agy`, and installing removes the Gemini CLI hook an older ECX added [#226].
 
 ### Fixed
 - Windows: agent mail wakes an open Claude Code chat. Its inbox address was not recognized, and the reply command in the mail did not run in Git Bash [#233].
 - On a Mac without Apple's command line developer tools, setup, doctor, packs and phone sync no longer run the `/usr/bin/git` stub, which opened Apple's "install developer tools" dialog. That git counts as missing, with a message saying how to install it [#221].
 - Linux and Windows: re-running the installer restarts the watchdog, so an update takes effect without signing in again [#234].
-- Codex on Windows: an update replaces the vault's old doctor and phone sync hooks. It added the new ones next to them, and the old ones kept failing [#252](https://github.com/saksham10arora-dotcom/ecx/pull/252).
+- Codex on Windows: an update replaces the vault's old doctor and phone sync hooks. It added the new ones next to them, and the old ones kept failing [#252].
 - Packs no longer link Superpowers into an agent that already has it as a plugin, so its skills don't show up twice. A re-run says when nothing changed, and a dry run counts the skills it would add, the ones already linked and the names it would skip [#222].
+- Setup shows a skill pack as installed when both agents already have it as a plugin [#227].
 - Codex on Windows: the hook that `sync.py install` adds to a project starts in PowerShell, and so does phone sync's. Run either one again to update an existing hook [#235].
-- Codex on Windows: `/watchdog` works in PowerShell. Its first step was a bash command [#247](https://github.com/saksham10arora-dotcom/ecx/pull/247).
+- Codex on Windows: `/watchdog` works in PowerShell. Its first step was a bash command [#247].
 - On Windows without symlink rights, a pack re-run keeps its own subagent copies instead of deleting and copying them again each time [#223].
 - Uninstall no longer leaves empty `enabledPlugins` and `extraKnownMarketplaces` keys in a `settings.json` you already had [#236].
 - Windows: the notification when an agent is done shows a project folder's name correctly when it has accents or non-Latin letters [#240] (@RealAkhlys).
@@ -49,14 +56,33 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 - Agent mail is not lost after a crash or marked read before it was shown, and a full disk can't empty `hot.md` [#275].
 - The danger guard reads a command the way a shell does: it catches more hidden wipes and no longer asks about text in a commit message [#275].
 - Uninstall removes the name and vault ECX kept in `~/.agent-sync/config.json`, and `~/.ecx` once it is empty. Your agent mail and the guard's log stay [#282] (@Satyanshgaur).
+- Advanced search on Debian and Ubuntu names the missing `python3-venv` package, and removes the half-made `~/.ecx/venv` so the next run can start fresh [#287] (@Arxiel).
+- When npm may not write to its global folder, the installer says how to install qmd without `sudo` [#288] (@Ansh-vishwakarma26).
+- `/catchup` finds your chats when `CLAUDE_CONFIG_DIR` is set [#302] (@Tushar7777op).
+- Windows: the usage report no longer stops at a project name the code page can't show [#303] (@zhll6502-glitch).
+- The usage report counts a chat on each day it was used, not only on the last one [#304] (@gravion-ux).
+- Windows: phone sync finds Claude's memory of your vault. The memory never reached the phone [#305].
+- Phone sync accepts a GitHub address with a user name in it, such as `https://ada@github.com/ada/notes.git` [#309].
+- Doctor says it could not check the vault repo when `gh` is signed out or offline, or the repo is not on GitHub. It told you to make the repo private [#306].
+- Doctor shows an error when the last phone sync was blocked by an unfinished Git operation or a missing vault, and a warning when you were only offline [#317] (@Cr-coder0527).
+- The notification when an agent is done also comes after a task with a lot of output [#307].
+- Image search tries again in the next session when indexing the images failed. It waited until a note or an image changed [#315] (@Bhargavvvvvv).
 - Phone sync finds Claude's memory of the vault when `CLAUDE_CONFIG_DIR` is set. It only looked in `~/.claude` [#320](https://github.com/saksham10arora-dotcom/ecx/pull/320) (@Arxiel).
 - When the ECX plugin can't be used, the installer always says the skills are `/boot`, not `/ecx:boot`, and how to switch to the plugin when `claude` is missing [#329](https://github.com/saksham10arora-dotcom/ecx/pull/329) (@theeneuromancer).
 - Advanced search: when `~/.ecx/venv` is already there but has no pip, the installer says so and how to fix it, and leaves the folder alone [#331](https://github.com/saksham10arora-dotcom/ecx/pull/331) (@blazze-dev).
 
 ### Changed
-- Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for.
+- Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for [#225].
 - The default skill packs are trimmed from 64 skills to 40 for Claude Code (about 103 to 61 for Codex): skills that repeat ECX, Superpowers or the agent's own commands, and ones built for one platform or someone else's repo, are left out [#224].
 - Setup and doctor recognize what a vault already has (a vault-level danger guard and skills, existing sync, agent bridges and search servers) and leave it alone [#219].
+- The repository is called `ecx` now. Links to the old name still work [#229].
+
+### Docs
+- The Linux guide and CONTRIBUTING have the commands for Fedora and Arch [#289] (@zaiduuxd).
+- New pages: a FAQ [#294], how to read doctor's results without symbols [#293], how to check a note that is out of date [#292], and where to get help [#291] (@zaiduuxd).
+
+### Tests and CI
+- CI installs the last release, updates it to the current code, and checks that no hook is there twice, doctor finds nothing wrong and uninstall leaves your own settings [#290] (@Yuki638).
 
 ## 2.0.0 (2026-12-20)
 
@@ -385,6 +411,11 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#222]: https://github.com/saksham10arora-dotcom/ecx/pull/222
 [#223]: https://github.com/saksham10arora-dotcom/ecx/pull/223
 [#224]: https://github.com/saksham10arora-dotcom/ecx/pull/224
+[#225]: https://github.com/saksham10arora-dotcom/ecx/pull/225
+[#226]: https://github.com/saksham10arora-dotcom/ecx/pull/226
+[#227]: https://github.com/saksham10arora-dotcom/ecx/pull/227
+[#228]: https://github.com/saksham10arora-dotcom/ecx/pull/228
+[#229]: https://github.com/saksham10arora-dotcom/ecx/pull/229
 [#233]: https://github.com/saksham10arora-dotcom/ecx/pull/233
 [#234]: https://github.com/saksham10arora-dotcom/ecx/pull/234
 [#235]: https://github.com/saksham10arora-dotcom/ecx/pull/235
@@ -392,8 +423,10 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#240]: https://github.com/saksham10arora-dotcom/ecx/pull/240
 [#241]: https://github.com/saksham10arora-dotcom/ecx/pull/241
 [#243]: https://github.com/saksham10arora-dotcom/ecx/pull/243
+[#247]: https://github.com/saksham10arora-dotcom/ecx/pull/247
 [#249]: https://github.com/saksham10arora-dotcom/ecx/pull/249
 [#250]: https://github.com/saksham10arora-dotcom/ecx/pull/250
+[#252]: https://github.com/saksham10arora-dotcom/ecx/pull/252
 [#256]: https://github.com/saksham10arora-dotcom/ecx/pull/256
 [#257]: https://github.com/saksham10arora-dotcom/ecx/pull/257
 [#263]: https://github.com/saksham10arora-dotcom/ecx/pull/263
@@ -410,5 +443,23 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#277]: https://github.com/saksham10arora-dotcom/ecx/pull/277
 [#282]: https://github.com/saksham10arora-dotcom/ecx/pull/282
 [#283]: https://github.com/saksham10arora-dotcom/ecx/pull/283
+[#287]: https://github.com/saksham10arora-dotcom/ecx/pull/287
+[#288]: https://github.com/saksham10arora-dotcom/ecx/pull/288
+[#289]: https://github.com/saksham10arora-dotcom/ecx/pull/289
+[#290]: https://github.com/saksham10arora-dotcom/ecx/pull/290
+[#291]: https://github.com/saksham10arora-dotcom/ecx/pull/291
+[#292]: https://github.com/saksham10arora-dotcom/ecx/pull/292
+[#293]: https://github.com/saksham10arora-dotcom/ecx/pull/293
+[#294]: https://github.com/saksham10arora-dotcom/ecx/pull/294
+[#302]: https://github.com/saksham10arora-dotcom/ecx/pull/302
+[#303]: https://github.com/saksham10arora-dotcom/ecx/pull/303
+[#304]: https://github.com/saksham10arora-dotcom/ecx/pull/304
+[#305]: https://github.com/saksham10arora-dotcom/ecx/pull/305
+[#306]: https://github.com/saksham10arora-dotcom/ecx/pull/306
+[#307]: https://github.com/saksham10arora-dotcom/ecx/pull/307
+[#309]: https://github.com/saksham10arora-dotcom/ecx/pull/309
+[#315]: https://github.com/saksham10arora-dotcom/ecx/pull/315
+[#316]: https://github.com/saksham10arora-dotcom/ecx/pull/316
+[#317]: https://github.com/saksham10arora-dotcom/ecx/pull/317
 [#323]: https://github.com/saksham10arora-dotcom/ecx/pull/323
 [#325]: https://github.com/saksham10arora-dotcom/ecx/issues/325
